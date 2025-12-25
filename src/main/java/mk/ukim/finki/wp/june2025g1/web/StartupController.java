@@ -8,9 +8,7 @@ import mk.ukim.finki.wp.june2025g1.service.StartupService;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 @Controller
 @RequestMapping({"/", "/startups"})
@@ -35,7 +33,7 @@ public class StartupController {
      * @param pageSize    The number of items per page.
      * @return The view "list.html"
      */
-    @GetMapping
+    @GetMapping()
     public String listAll(@RequestParam(required = false) String name,
                           @RequestParam(required = false) Double valuation,
                           @RequestParam(required = false) Integer yearFounded,
@@ -64,8 +62,12 @@ public class StartupController {
      *
      * @return The view "form.html".
      */
-    public String showAdd() {
-        return "";
+    @GetMapping("/add")
+    public String showAdd(Model model) {
+
+        model.addAttribute("industries", Industry.values());
+        model.addAttribute("founders", this.founderService.listAll());
+        return "form";
     }
 
     /**
@@ -75,8 +77,14 @@ public class StartupController {
      *
      * @return The view "form.html".
      */
-    public String showEdit(Long id) {
-        return "";
+    @GetMapping("/edit/{id}")
+    public String showEdit(@PathVariable Long id, Model model) {
+        Startup startup = this.startupService.findById(id);
+        model.addAttribute("startup", startup);
+
+        model.addAttribute("industries", Industry.values());
+        model.addAttribute("founders", this.founderService.listAll());
+        return "form";
     }
 
     /**
@@ -91,8 +99,15 @@ public class StartupController {
      * @param founderId   The id of the founder of the startup
      * @return Redirects to the list of startups
      */
-    public String create(String name, Double valuation, Integer yearFounded, Industry industry, Long founderId) {
-        return "";
+    @PostMapping
+    public String create(@RequestParam String name,
+                         @RequestParam Double valuation,
+                         @RequestParam Integer yearFounded,
+                         @RequestParam Industry industry,
+                         @RequestParam Long founderId) {
+        this.startupService.create(name, valuation, yearFounded, industry, founderId);
+
+        return "redirect:/startups";
     }
 
     /**
@@ -108,8 +123,15 @@ public class StartupController {
      * @param founderId   The id of the founder of the startup
      * @return Redirects to the list of startups
      */
-    public String update(Long id, String name, Double valuation, Integer yearFounded, Industry industry, Long founderId) {
-        return "";
+    @PostMapping("/{id}")
+    public String update(@PathVariable Long id,
+                         @RequestParam String name,
+                         @RequestParam Double valuation,
+                         @RequestParam Integer yearFounded,
+                         @RequestParam Industry industry,
+                         @RequestParam Long founderId) {
+        this.startupService.update(id, name, valuation, yearFounded, industry, founderId);
+        return "redirect:/startups";
     }
 
     /**
@@ -120,8 +142,10 @@ public class StartupController {
      * @param id The ID of the startup to delete
      * @return Redirects to the list of startups
      */
-    public String delete(Long id) {
-        return "";
+    @PostMapping("/delete/{id}")
+    public String delete(@PathVariable Long id) {
+        this.startupService.delete(id);
+        return "redirect:/startups";
     }
 
     /**
@@ -132,8 +156,10 @@ public class StartupController {
      * @param id The ID of the startup to deactivate
      * @return Redirects to the list of startups
      */
-    public String deactivate(Long id) {
-        return "";
+    @PostMapping("deactivate/{id}")
+    public String deactivate(@PathVariable Long id) {
+        this.startupService.deactivate(id);
+        return "redirect:/startups";
     }
 }
 

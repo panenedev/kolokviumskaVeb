@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <title>Startup List</title>
 </head>
@@ -9,26 +9,26 @@
     <!-- The form below should invoke the method StartupController.listAll -->
     <form id="filter-form">
         <label for="name">Startup Name</label>
-        <input id="name" type="text" name=""/>
+        <input id="name" type="text" name="name"/>
 
         <label for="valuation">Valuation (in millions)</label>
-        <input id="valuation" type="number" name=""/>
+        <input id="valuation" type="number" name="valuation"/>
 
         <label for="yearFounded">Year Founded</label>
-        <input id="yearFounded" type="number" min="2000" name=""/>
+        <input id="yearFounded" type="number" min="2000" name="yearFounded"/>
 
         <label for="industry">Industry</label>
-        <select id="industry" name="">
+        <select id="industry" name="industry">
             <option value="">All</option>
             <!-- For each Industry you should have one <option> like below  -->
-            <option>[industry]</option>
+            <option th:each="industry: ${industries}" th:value="${industry}" th:text="${industry}">[industry]</option>
         </select>
 
         <label for="founderId">Founder</label>
-        <select id="founderId" name="">
+        <select id="founderId" name="founderId">
             <option value="">All</option>
             <!-- For each founder you should have one <option> like below  -->
-            <option>[founder.name]</option>
+            <option th:each="founder: ${founders}" th:value="${founder.id}" th:text="${founder.name}">[founder.name]</option>
         </select>
 
         <button id="filter" type="submit">Filter</button>
@@ -36,7 +36,7 @@
 
     <div>
         <!-- StartupController.showAdd -->
-        <a class="add-item">Add new startup</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{'/startups/add'}" class="add-item">Add new startup</a>
     </div>
 
     <table>
@@ -56,24 +56,26 @@
             <td th:text="${startup.yearFounded}">[startup.yearFounded]</td>
             <td th:text="${startup.industry}">[startup.industry]</td>
             <td th:text="${startup.founder.name}">[startup.founder.name]</td>
-            <td th:text="${startup.active}">[startup.active] -> ACTIVE/DEACTIVATED</td>
+            <td th:text="${startup.active ? 'ACTIVE' : 'DEACTIVATED'}">[startup.active] -> ACTIVE/DEACTIVATED</td>
             <td>
                 <!-- StartupController.edit -->
-                <a class="edit-item">Edit</a>
+                <a sec:authorize="hasRole('ADMIN')" th:href="@{'/startups/edit/{id}' (id=${startup.getId()})}" class="edit-item">Edit</a>
 
                 <!-- StartupController.delete -->
-                <form >
+                <form sec:authorize="hasRole('ADMIN')" th:method="POST" th:action="@{'/startups/delete/{id}' (id=${startup.getId()})}">
                     <button type="submit" class="delete-item">Delete</button>
                 </form>
 
                 <!-- StartupController.close -->
-                <form>
+                <th:block th:if="${startup.active}">
+                <form sec:authorize="hasRole('ADMIN')" th:method="POST" th:action="@{'/startups/deactivate/{id}' (id=${startup.getId()})}">
                     <button type="submit" class="close-item">Deactivate</button>
                 </form>
-
+                </th:block>
             </td>
         </tr>
     </table>
+    <div th:include="fragments/paging :: pageSection(${page})"></div>
 </div>
 
 <div>

@@ -43,7 +43,7 @@ public class StartupServiceImpl implements StartupService {
     @Override
     public Startup update(Long id, String name, Double valuation, Integer yearFounded, Industry industry, Long founderId) {
         Startup start = this.startupRepository.findById(id).orElseThrow(InvalidStartupIdException::new);
-        Founder founder = this.founderService.findById(id);
+        Founder founder = this.founderService.findById(founderId);
         start.setName(name);
         start.setValuation(valuation);
         start.setYearFounded(yearFounded);
@@ -61,7 +61,9 @@ public class StartupServiceImpl implements StartupService {
 
     @Override
     public Startup deactivate(Long id) {
-        return null;
+        Startup startup = this.startupRepository.findById(id).orElseThrow(InvalidStartupIdException::new);
+        startup.setActive(false);
+        return this.startupRepository.save(startup);
     }
 
     @Override
@@ -71,7 +73,7 @@ public class StartupServiceImpl implements StartupService {
                 greaterThan(Startup.class, "valuation", valuation),
                 greaterThan(Startup.class, "yearFounded", yearFounded),
                 filterEqualsV(Startup.class, "industry", industry),
-                filterEquals(Startup.class, "founderId", founderId)
+                filterEquals(Startup.class, "founder.id", founderId)
         );
 
         return this.startupRepository.findAll(
